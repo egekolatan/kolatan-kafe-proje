@@ -214,11 +214,12 @@ export default function LoginModal({ isOpen, onClose, initialMode = 'login', onL
                 <Mail size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--sb-text-muted)' }} />
                 <input 
                   type="email" 
-                  placeholder="egekolatan114@gmail.com" 
+                  placeholder="ege.rewards@kolatancoffee.com" 
                   className="sb-input"
                   style={{ paddingLeft: '38px', width: '100%', height: '44px' }}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="off"
                   required
                 />
               </div>
@@ -233,11 +234,12 @@ export default function LoginModal({ isOpen, onClose, initialMode = 'login', onL
                 <Lock size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--sb-text-muted)' }} />
                 <input 
                   type={showPassword ? 'text' : 'password'} 
-                  placeholder={mode === 'login' ? 'ege352008' : '••••••••'} 
+                  placeholder="••••••••" 
                   className="sb-input"
                   style={{ paddingLeft: '38px', paddingRight: '40px', width: '100%', height: '44px' }}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
                   required
                 />
                 <button
