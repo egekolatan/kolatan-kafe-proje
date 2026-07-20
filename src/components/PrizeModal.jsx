@@ -5,7 +5,7 @@ export default function PrizeModal({ isOpen, onClose, prizeData, lang }) {
   if (!isOpen || !prizeData) return null;
 
   const isTr = lang === 'tr';
-  const { name, value, type } = prizeData;
+  const { name, type } = prizeData;
 
   const getIcon = () => {
     if (type === 'balance') {

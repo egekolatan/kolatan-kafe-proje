@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { X, Briefcase, Mail, Phone, MapPin, Send, ShieldCheck, FileText, CheckCircle } from 'lucide-react';
 
 export default function FooterModal({ isOpen, onClose, type, lang }) {
-  if (!isOpen) return null;
-
-  const isTr = lang === 'tr';
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [jobApplied, setJobApplied] = useState(null);
+
+  if (!isOpen) return null;
+
+  const isTr = lang === 'tr';
 
   const handleContactSubmit = (e) => {
     e.preventDefault();

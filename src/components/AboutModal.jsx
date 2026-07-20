@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Heart, MapPin, Award } from 'lucide-react';
+import { X, MapPin, Award } from 'lucide-react';
 
 export default function AboutModal({ isOpen, onClose, lang }) {
   if (!isOpen) return null;
