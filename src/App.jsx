@@ -17,6 +17,7 @@ import AboutModal from './components/AboutModal';
 import FooterModal from './components/FooterModal';
 import GiftCardSendModal from './components/GiftCardSendModal';
 import GiftReceivedModal from './components/GiftReceivedModal';
+import BalanceSuccessModal from './components/BalanceSuccessModal';
 import { translations } from './services/translations';
 import { simulatedLogin, simulatedRegister, simulatedAddBalance, simulatedCheckout } from './services/api';
 import { playAddToCartSound } from './services/audioService';
@@ -353,6 +354,7 @@ export default function App() {
   const [footerModalType, setFooterModalType] = useState(null);
   const [selectedGiftCard, setSelectedGiftCard] = useState(null);
   const [receivedGiftsToShow, setReceivedGiftsToShow] = useState([]);
+  const [balanceSuccessData, setBalanceSuccessData] = useState(null);
 
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [apiLoading, setApiLoading] = useState(false);
@@ -479,6 +481,8 @@ export default function App() {
       const updatedUsers = users.map(u => u.email === currentUser.email ? result.user : u);
       setUsers(updatedUsers);
       localStorage.setItem('kolatan_users', JSON.stringify(updatedUsers));
+      
+      setBalanceSuccessData({ amount, newBalance: result.user.balance });
     }
   };
 
@@ -1005,6 +1009,14 @@ export default function App() {
         isOpen={receivedGiftsToShow.length > 0}
         onClose={() => setReceivedGiftsToShow([])}
         gifts={receivedGiftsToShow}
+        lang={lang}
+      />
+
+      <BalanceSuccessModal
+        isOpen={balanceSuccessData !== null}
+        onClose={() => setBalanceSuccessData(null)}
+        loadedAmount={balanceSuccessData?.amount || 0}
+        newBalance={balanceSuccessData?.newBalance || 0}
         lang={lang}
       />
 
