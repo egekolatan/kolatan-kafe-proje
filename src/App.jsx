@@ -371,17 +371,17 @@ export default function App() {
 
   const [users, setUsers] = useState(() => {
     const saved = JSON.parse(localStorage.getItem('kolatan_users') || '[]');
-    const existingDefault = saved.find(u => u.email === 'egekolatan114@gmail.com');
+    const existingDefault = saved.find(u => u.email === 'ege.rewards@kolatancoffee.com');
     const defaultUser = {
       name: 'Ege Kolatan',
-      email: 'egekolatan114@gmail.com',
-      password: 'ege352008',
+      email: 'ege.rewards@kolatancoffee.com',
+      password: 'espresso_secure_721',
       username: 'egekolatan',
       avatar: '☕',
       balance: existingDefault ? existingDefault.balance : 250.00,
       stars: existingDefault !== undefined && existingDefault.stars !== undefined ? existingDefault.stars : 5
     };
-    const filtered = saved.filter(u => u.email !== 'egekolatan114@gmail.com');
+    const filtered = saved.filter(u => u.email !== 'ege.rewards@kolatancoffee.com');
     const updated = [...filtered, defaultUser];
     localStorage.setItem('kolatan_users', JSON.stringify(updated));
     return updated;
