@@ -749,7 +749,13 @@ export default function App() {
             </div>
           </div>
 
-          <button className="sb-btn-solid" style={{ padding: '14px 40px', fontSize: '16px' }}>Hemen Katıl</button>
+          <button 
+            className="sb-btn-solid" 
+            style={{ padding: '14px 40px', fontSize: '16px' }}
+            onClick={() => { setLoginInitialMode('register'); setIsLoginOpen(true); }}
+          >
+            {lang === 'tr' ? 'Hemen Katıl' : 'Join Now'}
+          </button>
         </div>
       )}
 
