@@ -670,7 +670,7 @@ export default function App() {
               top: 0,
               bottom: 0,
               background: 'linear-gradient(to right, var(--sb-dark-green) 50%, transparent 85%)',
-              zIndex: 1.5
+              zIndex: 2
             }}></div>
           </div>
 
