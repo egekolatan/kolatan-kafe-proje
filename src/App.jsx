@@ -16,6 +16,7 @@ import LoginRequiredModal from './components/LoginRequiredModal';
 import AboutModal from './components/AboutModal';
 import FooterModal from './components/FooterModal';
 import GiftCardSendModal from './components/GiftCardSendModal';
+import GiftReceivedModal from './components/GiftReceivedModal';
 import { translations } from './services/translations';
 import { simulatedLogin, simulatedRegister, simulatedAddBalance, simulatedCheckout } from './services/api';
 import { playAddToCartSound } from './services/audioService';
@@ -351,6 +352,7 @@ export default function App() {
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [footerModalType, setFooterModalType] = useState(null);
   const [selectedGiftCard, setSelectedGiftCard] = useState(null);
+  const [receivedGiftsToShow, setReceivedGiftsToShow] = useState([]);
 
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [apiLoading, setApiLoading] = useState(false);
@@ -406,6 +408,25 @@ export default function App() {
           setCurrentUser(freshUser);
           localStorage.setItem('kolatan_current_user', JSON.stringify(freshUser));
         }
+      }
+
+      // Check for pending gift cards for this user
+      const pendingGifts = JSON.parse(localStorage.getItem('kolatan_pending_gifts') || '[]');
+      const myGifts = pendingGifts.filter(g => g.recipientEmail.toLowerCase() === currentUser.email.toLowerCase());
+      if (myGifts.length > 0) {
+        const giftTotal = myGifts.reduce((sum, g) => sum + g.amount, 0);
+        const updatedUser = { ...currentUser, balance: (currentUser.balance || 0) + giftTotal };
+        setCurrentUser(updatedUser);
+        localStorage.setItem('kolatan_current_user', JSON.stringify(updatedUser));
+        
+        const updatedUsers = users.map(u => u.email === currentUser.email ? updatedUser : u);
+        setUsers(updatedUsers);
+        localStorage.setItem('kolatan_users', JSON.stringify(updatedUsers));
+        
+        const remainingGifts = pendingGifts.filter(g => g.recipientEmail.toLowerCase() !== currentUser.email.toLowerCase());
+        localStorage.setItem('kolatan_pending_gifts', JSON.stringify(remainingGifts));
+        
+        setReceivedGiftsToShow(myGifts);
       }
     } else {
       setOrderHistory([]);
@@ -479,7 +500,7 @@ export default function App() {
     localStorage.setItem('kolatan_users', JSON.stringify(updatedUsers));
   };
 
-  const handleSendGiftCard = (recipientEmail, amount) => {
+  const handleSendGiftCard = (recipientEmail, amount, message, cardTitle) => {
     if (!currentUser) return;
     const updatedUser = { ...currentUser, balance: Math.max(0, (currentUser.balance || 0) - amount) };
     setCurrentUser(updatedUser);
@@ -496,6 +517,18 @@ export default function App() {
     });
     setUsers(updatedUsers);
     localStorage.setItem('kolatan_users', JSON.stringify(updatedUsers));
+
+    const pendingGifts = JSON.parse(localStorage.getItem('kolatan_pending_gifts') || '[]');
+    const newGift = {
+      senderEmail: currentUser.email,
+      senderName: currentUser.name || currentUser.username,
+      recipientEmail: recipientEmail.toLowerCase(),
+      amount,
+      message,
+      cardTitle
+    };
+    pendingGifts.push(newGift);
+    localStorage.setItem('kolatan_pending_gifts', JSON.stringify(pendingGifts));
   };
 
   const handleLogout = () => {
@@ -965,6 +998,13 @@ export default function App() {
         onSendSuccess={handleSendGiftCard}
         onInsufficientBalance={(needed) => setInsufficientBalanceData({ total: needed, currentBalance: currentUser?.balance || 0 })}
         onLoginRequired={(msg) => setLoginRequiredMessage(msg)}
+        lang={lang}
+      />
+
+      <GiftReceivedModal
+        isOpen={receivedGiftsToShow.length > 0}
+        onClose={() => setReceivedGiftsToShow([])}
+        gifts={receivedGiftsToShow}
         lang={lang}
       />
 

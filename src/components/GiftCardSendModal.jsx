@@ -50,7 +50,7 @@ export default function GiftCardSendModal({ isOpen, onClose, cardData, currentUs
       };
       
       // Execute parent success callback to deduct balance and save transaction
-      onSendSuccess(recipient, amount);
+      onSendSuccess(recipient, amount, message || (isTr ? 'Kahveler benden!' : 'Coffee is on me!'), titleText);
       
       setSuccessData(giftInfo);
     }, 1800);
