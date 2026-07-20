@@ -15,6 +15,7 @@ import InsufficientBalanceModal from './components/InsufficientBalanceModal';
 import LoginRequiredModal from './components/LoginRequiredModal';
 import AboutModal from './components/AboutModal';
 import FooterModal from './components/FooterModal';
+import GiftCardSendModal from './components/GiftCardSendModal';
 import { translations } from './services/translations';
 import { simulatedLogin, simulatedRegister, simulatedAddBalance, simulatedCheckout } from './services/api';
 import { playAddToCartSound } from './services/audioService';
@@ -349,6 +350,7 @@ export default function App() {
   const [loginRequiredMessage, setLoginRequiredMessage] = useState(null);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [footerModalType, setFooterModalType] = useState(null);
+  const [selectedGiftCard, setSelectedGiftCard] = useState(null);
 
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
   const [apiLoading, setApiLoading] = useState(false);
@@ -473,6 +475,25 @@ export default function App() {
     localStorage.setItem('kolatan_current_user', JSON.stringify(updatedUser));
 
     const updatedUsers = users.map(u => u.email === currentUser.email ? updatedUser : u);
+    setUsers(updatedUsers);
+    localStorage.setItem('kolatan_users', JSON.stringify(updatedUsers));
+  };
+
+  const handleSendGiftCard = (recipientEmail, amount) => {
+    if (!currentUser) return;
+    const updatedUser = { ...currentUser, balance: Math.max(0, (currentUser.balance || 0) - amount) };
+    setCurrentUser(updatedUser);
+    localStorage.setItem('kolatan_current_user', JSON.stringify(updatedUser));
+
+    const updatedUsers = users.map(u => {
+      if (u.email === currentUser.email) {
+        return updatedUser;
+      }
+      if (u.email.toLowerCase() === recipientEmail.toLowerCase()) {
+        return { ...u, balance: (u.balance || 0) + amount };
+      }
+      return u;
+    });
     setUsers(updatedUsers);
     localStorage.setItem('kolatan_users', JSON.stringify(updatedUsers));
   };
@@ -768,22 +789,47 @@ export default function App() {
             {lang === 'tr' ? 'Kolatan e-Gift Kartları ile arkadaşlarınıza ve ailenize harika bir kahve sürprizi gönderin.' : 'Send a wonderful coffee surprise to your friends and family with Kolatan e-Gift Cards.'}
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '30px', margin: '40px 0' }}>
-            <div style={{ background: 'linear-gradient(135deg, #006241 0%, #1e3932 100%)', borderRadius: '16px', height: '180px', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: 'white', textAlign: 'left', boxShadow: 'var(--sb-shadow-md)' }}>
-              <span style={{ fontSize: '20px', fontWeight: 'bold', letterSpacing: '2px' }}>KOLATAN®</span>
-              <span style={{ fontSize: '14px', opacity: 0.8 }}>{lang === 'tr' ? 'Teşekkür Ederim' : 'Thank You'}</span>
-            </div>
-            <div style={{ background: 'linear-gradient(135deg, #cba258 0%, #a27a3c 100%)', borderRadius: '16px', height: '180px', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: 'white', textAlign: 'left', boxShadow: 'var(--sb-shadow-md)' }}>
-              <span style={{ fontSize: '20px', fontWeight: 'bold', letterSpacing: '2px' }}>KOLATAN®</span>
-              <span style={{ fontSize: '14px', opacity: 0.8 }}>{lang === 'tr' ? 'Mutlu Yıllar' : 'Happy New Year'}</span>
-            </div>
-            <div style={{ background: 'linear-gradient(135deg, #FF5252 0%, #FF1744 100%)', borderRadius: '16px', height: '180px', padding: '24px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', color: 'white', textAlign: 'left', boxShadow: 'var(--sb-shadow-md)' }}>
-              <span style={{ fontSize: '20px', fontWeight: 'bold', letterSpacing: '2px' }}>KOLATAN®</span>
-              <span style={{ fontSize: '14px', opacity: 0.8 }}>{lang === 'tr' ? 'Doğum Günün Kutlu Olsun' : 'Happy Birthday'}</span>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '35px', margin: '40px 0' }}>
+            {[
+              { id: 1, title: 'thankyou', titleText: lang === 'tr' ? 'Teşekkür Ederim' : 'Thank You', gradient: 'linear-gradient(135deg, #006241 0%, #1e3932 100%)' },
+              { id: 2, title: 'newyear', titleText: lang === 'tr' ? 'Mutlu Yıllar' : 'Happy New Year', gradient: 'linear-gradient(135deg, #cba258 0%, #a27a3c 100%)' },
+              { id: 3, title: 'birthday', titleText: lang === 'tr' ? 'Doğum Günün Kutlu Olsun' : 'Happy Birthday', gradient: 'linear-gradient(135deg, #FF5252 0%, #FF1744 100%)' },
+              { id: 4, title: 'congrats', titleText: lang === 'tr' ? 'Tebrikler' : 'Congratulations', gradient: 'linear-gradient(135deg, #7B1FA2 0%, #E040FB 100%)' }
+            ].map(card => (
+              <div 
+                key={card.id}
+                onClick={() => setSelectedGiftCard(card)}
+                style={{ 
+                  background: card.gradient, 
+                  borderRadius: '16px', 
+                  height: '180px', 
+                  padding: '24px', 
+                  display: 'flex', 
+                  flexDirection: 'column', 
+                  justifyContent: 'space-between', 
+                  color: 'white', 
+                  textAlign: 'left', 
+                  boxShadow: 'var(--sb-shadow-md)',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                  position: 'relative',
+                  overflow: 'hidden'
+                }}
+                className="sb-gift-card-hover"
+              >
+                <span style={{ fontSize: '20px', fontWeight: 'bold', letterSpacing: '2px' }}>KOLATAN®</span>
+                <span style={{ fontSize: '14px', opacity: 0.9, fontWeight: '700' }}>{card.titleText}</span>
+              </div>
+            ))}
           </div>
 
-          <button className="sb-btn-solid" style={{ padding: '14px 40px', fontSize: '16px' }}>{lang === 'tr' ? 'Hediye Kartı Gönder' : 'Send a Gift Card'}</button>
+          <button 
+            className="sb-btn-solid" 
+            style={{ padding: '14px 40px', fontSize: '16px' }}
+            onClick={() => setSelectedGiftCard({ id: 1, title: 'thankyou', titleText: lang === 'tr' ? 'Teşekkür Ederim' : 'Thank You', gradient: 'linear-gradient(135deg, #006241 0%, #1e3932 100%)' })}
+          >
+            {lang === 'tr' ? 'Hediye Kartı Gönder' : 'Send a Gift Card'}
+          </button>
         </div>
       )}
 
@@ -908,6 +954,17 @@ export default function App() {
         isOpen={footerModalType !== null}
         onClose={() => setFooterModalType(null)}
         type={footerModalType}
+        lang={lang}
+      />
+
+      <GiftCardSendModal
+        isOpen={selectedGiftCard !== null}
+        onClose={() => setSelectedGiftCard(null)}
+        cardData={selectedGiftCard}
+        currentUser={currentUser}
+        onSendSuccess={handleSendGiftCard}
+        onInsufficientBalance={(needed) => setInsufficientBalanceData({ total: needed, currentBalance: currentUser?.balance || 0 })}
+        onLoginRequired={(msg) => setLoginRequiredMessage(msg)}
         lang={lang}
       />
 
