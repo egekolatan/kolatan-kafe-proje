@@ -361,6 +361,19 @@ export default function App() {
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [pendingAddAmount, setPendingAddAmount] = useState(0);
 
+  // New Custom Toast State & Helper
+  const [toasts, setToasts] = useState([]);
+  const showToast = (message, type = 'success') => {
+    const id = Date.now() + Math.random().toString(36).substr(2, 9);
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4000);
+  };
+
+  // Auto-applied Coupon State
+  const [autoAppliedCoupon, setAutoAppliedCoupon] = useState('');
+
   const toggleTheme = () => {
     const nextTheme = theme === 'light' ? 'dark' : 'light';
     setTheme(nextTheme);
@@ -434,6 +447,51 @@ export default function App() {
       setOrderHistory([]);
     }
   }, [currentUser, users]);
+
+  // Favorites state synced with localStorage
+  const [favorites, setFavorites] = React.useState(() => {
+    const savedUser = JSON.parse(localStorage.getItem('kolatan_current_user') || 'null');
+    if (savedUser) {
+      return JSON.parse(localStorage.getItem(savedUser.email + '_favorites') || '[]');
+    }
+    return [];
+  });
+
+  React.useEffect(() => {
+    if (currentUser) {
+      setFavorites(JSON.parse(localStorage.getItem(currentUser.email + '_favorites') || '[]'));
+    } else {
+      setFavorites([]);
+    }
+  }, [currentUser]);
+
+  const handleToggleFavorite = (productId) => {
+    if (!currentUser) {
+      showToast(
+        lang === 'tr' 
+          ? 'Kahveleri favorilerinize eklemek için lütfen giriş yapın.' 
+          : 'Please log in to add coffees to your favorites.',
+        'error'
+      );
+      return;
+    }
+    let updated;
+    if (favorites.includes(productId)) {
+      updated = favorites.filter(id => id !== productId);
+      showToast(
+        lang === 'tr' ? 'Ürün favorilerden çıkarıldı.' : 'Product removed from favorites.',
+        'info'
+      );
+    } else {
+      updated = [...favorites, productId];
+      showToast(
+        lang === 'tr' ? 'Ürün favorilerinize eklendi! ❤️' : 'Product added to your favorites! ❤️',
+        'success'
+      );
+    }
+    setFavorites(updated);
+    localStorage.setItem(currentUser.email + '_favorites', JSON.stringify(updated));
+  };
 
   const handleLogin = async (email, password) => {
     setApiLoading(true);
@@ -557,14 +615,19 @@ export default function App() {
       matcha: lang === 'tr' ? 'Matcha Bölümü' : 'Matcha Section',
       frappuccino: 'Frappuccino®',
       tea: lang === 'tr' ? 'Sıcak & Soğuk Çaylar' : 'Hot & Iced Teas',
-      bakery: lang === 'tr' ? 'Fırından & Yiyecek' : 'Bakery & Food'
+      bakery: lang === 'tr' ? 'Fırından & Yiyecek' : 'Bakery & Food',
+      favorites: lang === 'tr' ? 'Favorilerim ❤️' : 'My Favorites ❤️'
     };
     return names[catId] || catId;
   };
 
   // Filter products based on category and search query
   const filteredProducts = PRODUCTS.map(getLocalizedProduct).filter((product) => {
-    const matchesCategory = activeCategory === 'all' || product.category === activeCategory;
+    const matchesCategory = activeCategory === 'all' 
+      ? true 
+      : activeCategory === 'favorites'
+      ? favorites.includes(product.id)
+      : product.category === activeCategory;
     const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                           product.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
@@ -619,7 +682,12 @@ export default function App() {
       if (result.message.includes('yetersiz') || result.message.includes('bakiye') || result.message.includes('Balance') || result.message.includes('balance')) {
         setInsufficientBalanceData({ total, currentBalance: currentUser.balance || 0 });
       } else {
-        alert(`Sipariş Başarısız!\n${result.message}`);
+        showToast(
+          lang === 'tr' 
+            ? `Sipariş Başarısız: ${result.message}` 
+            : `Checkout Failed: ${result.message}`,
+          'error'
+        );
       }
       return false;
     }
@@ -712,13 +780,19 @@ export default function App() {
     } else {
       // Copy discount code
       navigator.clipboard.writeText('KOLATAN20');
-      alert(
+      setAutoAppliedCoupon('KOLATAN20');
+      showToast(
         lang === 'tr'
-          ? "🎉 'KOLATAN20' indirim kodu panoya kopyalandı! Sepet ekranında kullanarak %20 indirim kazanabilirsiniz."
-          : "🎉 Promo code 'KOLATAN20' copied to clipboard! Use it in your cart to get a 20% discount."
+          ? "🎁 'KOLATAN20' indirim kodu kopyalandı ve sepetinize otomatik uygulandı!"
+          : "🎁 Promo code 'KOLATAN20' copied and automatically applied to your cart!",
+        'success'
       );
     }
   };
+
+  const displayedCategories = currentUser
+    ? [...CATEGORIES, { id: 'favorites', name: lang === 'tr' ? 'Favorilerim' : 'Favorites' }]
+    : CATEGORIES;
 
   return (
     <>
@@ -742,7 +816,7 @@ export default function App() {
         <>
           <div className="sb-subnav">
             <span className="sb-subnav-title">{lang === 'tr' ? 'Kategori Seçin' : 'Select Category'}</span>
-            {CATEGORIES.map((c) => (
+            {displayedCategories.map((c) => (
               <button 
                 key={c.id} 
                 className={`sb-btn-outline ${activeCategory === c.id ? 'active' : ''}`}
@@ -853,6 +927,8 @@ export default function App() {
                       key={product.id}
                       product={product}
                       onSelect={handleSelectProduct}
+                      isFavorite={favorites.includes(product.id)}
+                      onToggleFavorite={handleToggleFavorite}
                     />
                   ))}
                 </div>
@@ -996,6 +1072,7 @@ export default function App() {
         onClearCart={() => setCartItems([])}
         onCheckout={handleCheckout}
         lang={lang}
+        autoCoupon={autoAppliedCoupon}
       />
 
       <LoginModal 
@@ -1124,6 +1201,28 @@ export default function App() {
           </span>
         </div>
       )}
+
+      {/* Toast Notification Container */}
+      <div className="sb-toast-container">
+        {toasts.map((t) => (
+          <div key={t.id} className={`sb-toast ${t.type}`}>
+            <div className="sb-toast-icon">
+              {t.type === 'success' && '✅'}
+              {t.type === 'error' && '❌'}
+              {t.type === 'info' && '✨'}
+            </div>
+            <div className="sb-toast-content">
+              <p className="sb-toast-message">{t.message}</p>
+            </div>
+            <button 
+              className="sb-toast-close" 
+              onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+            >
+              &times;
+            </button>
+          </div>
+        ))}
+      </div>
     </>
   );
 }

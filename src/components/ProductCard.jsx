@@ -107,12 +107,51 @@ export function ProductImage({ type, color, size = "100%" }) {
   );
 }
 
-export default function ProductCard({ product, onSelect }) {
+export default function ProductCard({ product, onSelect, isFavorite, onToggleFavorite }) {
   return (
     <div className="sb-product-card" onClick={() => onSelect(product)}>
       <div className="sb-product-img-wrapper">
         <ProductImage type={product.type} color={product.color} size="85%" />
         {product.isNew && <span className="sb-product-badge">Yeni</span>}
+        
+        {/* Favorite Heart Button */}
+        {onToggleFavorite && (
+          <button
+            className={`sb-favorite-btn ${isFavorite ? 'active' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite(product.id);
+            }}
+            aria-label="Favorilere ekle"
+            style={{
+              position: 'absolute',
+              top: '12px',
+              right: '12px',
+              background: 'rgba(255, 255, 255, 0.9)',
+              border: 'none',
+              borderRadius: '50%',
+              width: '32px',
+              height: '32px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+              cursor: 'pointer',
+              transition: 'all 0.2s ease',
+              zIndex: 3
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill={isFavorite ? '#ef4444' : 'none'}
+              stroke={isFavorite ? '#ef4444' : '#6b7280'}
+              strokeWidth="2.5"
+              style={{ width: '16px', height: '16px', transform: isFavorite ? 'scale(1.1)' : 'scale(1)', transition: 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)' }}
+            >
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </button>
+        )}
       </div>
       <div className="sb-product-info">
         <h3 className="sb-product-name">{product.name}</h3>

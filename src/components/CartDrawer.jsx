@@ -3,12 +3,26 @@ import { X, ShoppingBag, Check, Percent } from 'lucide-react';
 import { ProductImage } from './ProductCard';
 import { translations } from '../services/translations';
 
-export default function CartDrawer({ isOpen, onClose, cartItems, onRemoveItem, onClearCart, onCheckout, lang }) {
+export default function CartDrawer({ isOpen, onClose, cartItems, onRemoveItem, onClearCart, onCheckout, lang, autoCoupon }) {
   const [couponCode, setCouponCode] = useState('');
   const [discountPercent, setDiscountPercent] = useState(0);
   const [freeDelivery, setFreeDelivery] = useState(false);
   const [appliedCoupon, setAppliedCoupon] = useState('');
   const [couponError, setCouponError] = useState('');
+
+  React.useEffect(() => {
+    if (autoCoupon) {
+      if (autoCoupon === 'KOLATAN20') {
+        setDiscountPercent(20);
+        setFreeDelivery(false);
+        setAppliedCoupon(autoCoupon);
+      } else if (autoCoupon === 'YILDIZ') {
+        setFreeDelivery(true);
+        setDiscountPercent(0);
+        setAppliedCoupon(autoCoupon);
+      }
+    }
+  }, [autoCoupon]);
 
   const t = translations[lang] || translations.tr;
 
