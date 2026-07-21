@@ -650,6 +650,76 @@ export default function App() {
     return true;
   };
 
+  // State to determine which campaign to show on load (1 or 2)
+  const [activeCampaign, setActiveCampaign] = React.useState(() => Math.random() > 0.5 ? 1 : 2);
+
+  // Time-based greeting helper
+  const getDynamicGreeting = () => {
+    const hour = new Date().getHours();
+    let timeOfDay = 'morning';
+    let greetingPrefix = '';
+    let recommendation = '';
+    let emoji = '☕';
+    
+    if (hour >= 6 && hour < 12) {
+      timeOfDay = 'morning';
+      greetingPrefix = lang === 'tr' ? 'Günaydın' : 'Good Morning';
+      recommendation = lang === 'tr' 
+        ? 'güne zindelik katacak taze bir Filtre Kahve veya kremsi bir Caffè Latte öneririz.' 
+        : 'we recommend a fresh Filter Coffee or a creamy Caffè Latte to kickstart your day.';
+      emoji = '🌅';
+    } else if (hour >= 12 && hour < 18) {
+      timeOfDay = 'afternoon';
+      greetingPrefix = lang === 'tr' ? 'Tünaydın / İyi Günler' : 'Good Afternoon';
+      recommendation = lang === 'tr'
+        ? 'günün tatlı telaşına ferah bir Cold Brew veya buzlu bir Caramel Macchiato yakışır.'
+        : 'a refreshing Cold Brew or an Iced Caramel Macchiato is perfect for the afternoon rush.';
+      emoji = '☀️';
+    } else if (hour >= 18 && hour < 22) {
+      timeOfDay = 'evening';
+      greetingPrefix = lang === 'tr' ? 'İyi Akşamlar' : 'Good Evening';
+      recommendation = lang === 'tr'
+        ? 'günün yorgunluğunu Sıcak Matcha Latte veya nefis bir Tereyağlı Kruvasan ile atın.'
+        : 'relax and wind down with a Hot Matcha Latte or a delicious Butter Croissant.';
+      emoji = '🍵';
+    } else {
+      timeOfDay = 'night';
+      greetingPrefix = lang === 'tr' ? 'İyi Geceler' : 'Good Night';
+      recommendation = lang === 'tr'
+        ? 'uyku öncesi kafeinsiz lezzetlerimizi veya rahatlatıcı bir fincan bitki çayımızı denediniz mi?'
+        : 'have you tried our decaffeinated options or a comforting hot cup of tea before bed?';
+      emoji = '🌙';
+    }
+
+    const userName = currentUser ? (currentUser.name || currentUser.username).split(' ')[0] : '';
+    const welcomeUser = userName 
+      ? (lang === 'tr' ? `${greetingPrefix}, ${userName}! 👋` : `${greetingPrefix}, ${userName}! 👋`)
+      : (lang === 'tr' ? `${greetingPrefix}, Kahve Sever! 👋` : `${greetingPrefix}, Coffee Lover! 👋`);
+
+    return { welcomeUser, recommendation, timeOfDay, emoji };
+  };
+
+  const greetingInfo = getDynamicGreeting();
+
+  const handleCampaignClick = () => {
+    if (activeCampaign === 1) {
+      setActiveCategory('frappuccino');
+      // Scroll to product grid if needed, or show a visual feedback
+      const element = document.querySelector('.sb-content-header');
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      // Copy discount code
+      navigator.clipboard.writeText('KOLATAN20');
+      alert(
+        lang === 'tr'
+          ? "🎉 'KOLATAN20' indirim kodu panoya kopyalandı! Sepet ekranında kullanarak %20 indirim kazanabilirsiniz."
+          : "🎉 Promo code 'KOLATAN20' copied to clipboard! Use it in your cart to get a 20% discount."
+      );
+    }
+  };
+
   return (
     <>
       <Navbar 
@@ -690,46 +760,58 @@ export default function App() {
             ))}
           </div>
 
-          {/* Hero Banner section */}
-          <div style={{
-            position: 'relative',
-            width: '100%',
-            height: '220px',
-            overflow: 'hidden',
-            background: 'linear-gradient(to right, var(--sb-dark-green), #1b4d3e)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '0 80px',
-            color: 'white'
-          }}>
-            <div style={{ zIndex: 2, maxWidth: '50%' }}>
-              <h1 style={{ color: 'white', fontSize: '38px', margin: '0 0 10px 0', fontFamily: 'var(--font-heading)' }}>
-                {lang === 'tr' ? 'Yazın En Canlandırıcı Tatları' : 'Refreshing Flavors of Summer'}
+          {/* Premium Hero Banner */}
+          <div className="premium-banner">
+            <div className="premium-banner-overlay"></div>
+            <div className="premium-banner-left">
+              <div className="banner-time-badge">
+                <span>{greetingInfo.emoji}</span>
+                {lang === 'tr' ? 'GÜNÜN ÖNERİSİ' : 'DAILY SUGGESTION'}
+              </div>
+              <h1 className="premium-banner-title">
+                {greetingInfo.welcomeUser}
               </h1>
-              <p style={{ fontSize: '15px', color: '#b9dfd5', marginBottom: '20px' }}>
-                {lang === 'tr' ? 'Kolatan özel soğuk demlenmiş Cold Brew ve Frappuccino lezzetleriyle sıcak günlerin tadını çıkarın.' : 'Enjoy hot summer days with special Kolatan cold brewed Cold Brew and Frappuccino flavors.'}
+              <p className="premium-banner-desc">
+                {lang === 'tr' ? 'Kolatan Coffee\'ye hoş geldiniz; ' : 'Welcome to Kolatan Coffee; '}
+                {greetingInfo.recommendation}
               </p>
             </div>
-            <div style={{
-              position: 'absolute',
-              right: 0,
-              top: 0,
-              bottom: 0,
-              width: '45%',
-              background: 'url(/hero_banner.png) no-repeat center center',
-              backgroundSize: 'cover',
-              zIndex: 1
-            }}></div>
-            <div style={{
-              position: 'absolute',
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: 0,
-              background: 'linear-gradient(to right, var(--sb-dark-green) 50%, transparent 85%)',
-              zIndex: 2
-            }}></div>
+            
+            {/* Promo Card */}
+            <div className="banner-promo-card" onClick={handleCampaignClick}>
+              <div className="promo-badge-tag">
+                {lang === 'tr' ? 'GÜNÜN FIRSATI' : 'DEAL OF THE DAY'}
+              </div>
+              {activeCampaign === 1 ? (
+                <>
+                  <h3 className="promo-card-title">
+                    {lang === 'tr' ? 'Yıldız Yağmuru! ⭐️' : 'Star Shower! ⭐️'}
+                  </h3>
+                  <p className="promo-card-text">
+                    {lang === 'tr' 
+                      ? 'Bugün tüm Frappuccino® siparişlerinizde ekstra +1 Yıldız kazanın!' 
+                      : 'Earn an extra +1 Star on all Frappuccino® orders today!'}
+                  </p>
+                  <div className="promo-card-action">
+                    {lang === 'tr' ? 'Hemen Keşfet' : 'Explore Now'} &rarr;
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3 className="promo-card-title">
+                    {lang === 'tr' ? '%20 İndirim Fırsatı! 🎁' : '20% Discount Deal! 🎁'}
+                  </h3>
+                  <p className="promo-card-text">
+                    {lang === 'tr' 
+                      ? "KOLATAN20 kodu ile siparişinizde %20 indirim kazanın." 
+                      : "Get a 20% discount on your order with the code: KOLATAN20."}
+                  </p>
+                  <div className="promo-card-action">
+                    {lang === 'tr' ? 'Kodu Kopyala' : 'Copy Code'} &rarr;
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="sb-container">
