@@ -15,14 +15,15 @@ export default function Navbar({
   theme, 
   toggleTheme,
   lang,
-  setLang
+  setLang,
+  onLogoClick
 }) {
   const t = translations[lang] || translations.tr;
 
   return (
     <nav className="sb-navbar">
       <div className="sb-navbar-left">
-        <a href="/" className="sb-logo-container" onClick={(e) => { e.preventDefault(); setActiveTab('menu'); }}>
+        <a href="/" className="sb-logo-container" onClick={(e) => { e.preventDefault(); if (onLogoClick) onLogoClick(); else setActiveTab('menu'); }}>
           <div className="sb-logo-circle">★</div>
           <span>KOLATAN</span>
         </a>

@@ -810,6 +810,10 @@ export default function App() {
         toggleTheme={toggleTheme}
         lang={lang}
         setLang={setLang}
+        onLogoClick={() => {
+          setActiveTab('menu');
+          setActiveCategory('all');
+        }}
       />
 
       {activeTab === 'menu' && (
